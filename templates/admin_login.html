@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login – CampusResolve</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { --sage:#7C9E8C;--cream:#F5F0E8;--charcoal:#2C2C2C;--accent:#C4785A; }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body {
+    font-family:'DM Sans',sans-serif;background:var(--charcoal);color:var(--cream);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background-image: radial-gradient(ellipse at 30% 40%, rgba(124,158,140,0.15) 0%, transparent 55%),
+                      radial-gradient(ellipse at 70% 70%, rgba(196,120,90,0.1) 0%, transparent 50%);
+  }
+  h1,h2,h3 { font-family:'Syne',sans-serif; }
+
+  .login-box {
+    background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+    backdrop-filter:blur(20px);border-radius:28px;padding:3rem;width:420px;max-width:92vw;
+    box-shadow:0 40px 80px rgba(0,0,0,0.3);
+  }
+  .login-logo { font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;margin-bottom:0.5rem; }
+  .login-logo span { color:var(--sage); }
+  .login-tag { font-size:0.8rem;color:rgba(245,240,232,0.4);margin-bottom:2rem;font-weight:300; }
+
+  label { display:block;font-size:0.8rem;font-weight:600;color:rgba(245,240,232,0.5);margin-bottom:0.5rem;letter-spacing:0.05em;text-transform:uppercase; }
+  input[type=text], input[type=password] {
+    width:100%;padding:0.875rem 1rem;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);
+    border-radius:12px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:0.95rem;outline:none;transition:all 0.2s;
+  }
+  input::placeholder { color:rgba(245,240,232,0.25); }
+  input:focus { border-color:var(--sage);background:rgba(255,255,255,0.1);box-shadow:0 0 0 4px rgba(124,158,140,0.15); }
+  .form-group { margin-bottom:1.25rem; }
+
+  .btn-login {
+    width:100%;padding:1rem;background:var(--sage);color:white;border:none;border-radius:12px;
+    font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;cursor:pointer;transition:all 0.25s;margin-top:0.5rem;
+    letter-spacing:0.02em;
+  }
+  .btn-login:hover { background:#6a8d7c;transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,158,140,0.3); }
+  .btn-login:disabled { opacity:0.4;cursor:not-allowed;transform:none; }
+
+  .error-msg { background:rgba(196,120,90,0.15);border:1px solid rgba(196,120,90,0.3);color:#e89070;padding:0.75rem 1rem;border-radius:10px;font-size:0.85rem;margin-top:0.75rem;display:none; }
+
+  .demo-hint { text-align:center;margin-top:1.5rem;font-size:0.8rem;color:rgba(245,240,232,0.3); }
+  .demo-hint code { background:rgba(255,255,255,0.06);padding:0.2rem 0.5rem;border-radius:6px;font-family:monospace; }
+
+  .back-home { position:fixed;top:1.5rem;left:1.5rem;font-size:0.85rem;color:rgba(245,240,232,0.4);text-decoration:none;transition:color 0.2s; }
+  .back-home:hover { color:var(--sage); }
+</style>
+</head>
+<body>
+<a href="/" class="back-home">← Home</a>
+<div class="login-box">
+  <div class="login-logo">Campus<span>Resolve</span></div>
+  <div class="login-tag">Admin Portal — Authorized Access Only</div>
+
+  <div class="form-group">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="admin" autocomplete="username">
+  </div>
+  <div class="form-group">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password"
+      onkeyup="if(event.key==='Enter')doLogin()">
+  </div>
+
+  <button class="btn-login" id="login-btn" onclick="doLogin()">Sign In to Dashboard →</button>
+  <div class="error-msg" id="error-msg">Invalid username or password. Please try again.</div>
+
+  <div class="demo-hint">
+    Demo credentials: <code>admin</code> / <code>admin123</code>
+  </div>
+</div>
+
+<script>
+  async function doLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('login-btn');
+    const errMsg = document.getElementById('error-msg');
+    errMsg.style.display = 'none';
+    if (!username || !password) return;
+    btn.disabled = true; btn.textContent = 'Signing in...';
+
+    const fd = new FormData();
+    fd.append('username', username);
+    fd.append('password', password);
+    try {
+      const res = await fetch('/api/admin/login', { method:'POST', body:fd });
+      if (res.ok) {
+        sessionStorage.setItem('adminLoggedIn', 'true');
+        sessionStorage.setItem('adminUser', username);
+        location.href = '/admin/dashboard';
+      } else {
+        errMsg.style.display = 'block';
+        btn.disabled = false; btn.textContent = 'Sign In to Dashboard →';
+      }
+    } catch(e) {
+      errMsg.textContent = 'Network error. Is the server running?';
+      errMsg.style.display = 'block';
+      btn.disabled = false; btn.textContent = 'Sign In to Dashboard →';
+    }
+  }
+</script>
+</body>
+</html>

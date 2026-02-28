@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard – CampusResolve</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root { --sage:#7C9E8C;--sage-light:#B8D4C8;--cream:#F5F0E8;--warm:#E8DDD0;--charcoal:#2C2C2C;--accent:#C4785A;--accent2:#7B6EA6;--sidebar-w:240px; }
+  * { margin:0;padding:0;box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif;background:#F0EDE8;color:var(--charcoal);min-height:100vh; }
+  h1,h2,h3,.font-display { font-family:'Syne',sans-serif; }
+
+  .layout { display:flex;min-height:100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width:var(--sidebar-w);flex-shrink:0;background:var(--charcoal);
+    padding:1.5rem 1.25rem;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;
+    background-image:radial-gradient(ellipse at 50% 20%, rgba(124,158,140,0.15) 0%, transparent 60%);
+  }
+  .s-logo { font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--cream);letter-spacing:-0.03em;padding:0.5rem 0.75rem;margin-bottom:2rem; }
+  .s-logo span { color:var(--sage); }
+  .s-section-label { font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:rgba(245,240,232,0.3);padding:0 0.75rem;margin-bottom:0.5rem;margin-top:1.25rem; }
+  .s-nav a {
+    display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0.75rem;border-radius:10px;color:rgba(245,240,232,0.6);
+    text-decoration:none;font-size:0.875rem;font-weight:500;transition:all 0.2s;margin-bottom:2px;
+  }
+  .s-nav a:hover { background:rgba(255,255,255,0.06);color:var(--cream); }
+  .s-nav a.active { background:rgba(124,158,140,0.2);color:var(--sage-light); }
+  .s-nav a .icon { font-size:1rem;width:20px;text-align:center; }
+  .s-footer { margin-top:auto;padding:0.75rem;border-top:1px solid rgba(255,255,255,0.06);font-size:0.75rem;color:rgba(245,240,232,0.3); }
+
+  /* Main */
+  .main { margin-left:var(--sidebar-w);flex:1;padding:2rem 2.5rem; }
+  .topbar { display:flex;justify-content:space-between;align-items:center;margin-bottom:2.5rem; }
+  .topbar h1 { font-size:1.5rem;font-weight:800;letter-spacing:-0.03em; }
+  .topbar-right { display:flex;align-items:center;gap:1rem; }
+  .logout-btn { font-size:0.8rem;color:rgba(44,44,44,0.5);background:white;border:1px solid rgba(0,0,0,0.08);padding:0.5rem 1rem;border-radius:8px;cursor:pointer;transition:all 0.2s; }
+  .logout-btn:hover { color:var(--accent);border-color:var(--accent); }
+
+  /* Stats */
+  .stats-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-bottom:2rem; }
+  .stat-card { background:white;border-radius:18px;padding:1.5rem;box-shadow:0 2px 16px rgba(0,0,0,0.04); }
+  .stat-card .stat-label { font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:rgba(44,44,44,0.4);margin-bottom:0.5rem; }
+  .stat-card .stat-num { font-family:'Syne',sans-serif;font-size:2.25rem;font-weight:800;line-height:1; }
+  .stat-card .stat-sub { font-size:0.78rem;color:rgba(44,44,44,0.45);margin-top:0.3rem; }
+
+  /* Charts */
+  .charts-row { display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2rem; }
+  .chart-card { background:white;border-radius:18px;padding:1.5rem;box-shadow:0 2px 16px rgba(0,0,0,0.04); }
+  .chart-card h3 { font-size:0.9rem;font-weight:700;margin-bottom:1.25rem; }
+  .chart-wrap { position:relative;height:200px; }
+
+  /* Filters */
+  .filter-row { display:flex;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center; }
+  .filter-select {
+    padding:0.55rem 2rem 0.55rem 0.875rem;border:1.5px solid rgba(0,0,0,0.1);border-radius:10px;
+    font-family:'DM Sans',sans-serif;font-size:0.85rem;color:var(--charcoal);background:white;
+    outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%232C2C2C' stroke-opacity='.4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.65rem center;
+    transition:border-color 0.2s;
+  }
+  .filter-select:focus { border-color:var(--sage); }
+  .refresh-btn { padding:0.55rem 1rem;background:var(--charcoal);color:var(--cream);border:none;border-radius:10px;font-size:0.8rem;cursor:pointer;transition:all 0.2s;margin-left:auto; }
+  .refresh-btn:hover { background:var(--sage); }
+
+  /* Table */
+  .table-card { background:white;border-radius:18px;box-shadow:0 2px 16px rgba(0,0,0,0.04);overflow:hidden; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%;border-collapse:collapse; }
+  thead { background:#F8F6F3; }
+  th { padding:0.875rem 1rem;text-align:left;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:rgba(44,44,44,0.45);white-space:nowrap; }
+  td { padding:0.875rem 1rem;border-top:1px solid rgba(0,0,0,0.04);font-size:0.875rem;vertical-align:middle; }
+  tr:hover td { background:#FAFAF8; }
+  .desc-cell { max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(44,44,44,0.65); }
+
+  .status-pill { display:inline-flex;align-items:center;gap:0.3rem;padding:0.25rem 0.7rem;border-radius:100px;font-size:0.72rem;font-weight:700;white-space:nowrap; }
+  .s-Submitted    { background:rgba(184,212,200,0.25);color:#5a8c78; }
+  .s-Under-Review { background:rgba(123,110,166,0.15);color:var(--accent2); }
+  .s-Assigned     { background:rgba(196,120,90,0.12);color:var(--accent); }
+  .s-In-Progress  { background:rgba(196,120,90,0.18);color:var(--accent); }
+  .s-Resolved     { background:rgba(124,158,140,0.2);color:#3d7a5e; }
+  .s-Rejected     { background:rgba(200,80,80,0.1);color:#b05050; }
+  .s-Escalated    { background:rgba(200,80,80,0.12);color:#c04040; }
+  .p-HIGH         { background:rgba(196,120,90,0.12);color:var(--accent); }
+  .p-NORMAL       { background:rgba(124,158,140,0.1);color:var(--sage); }
+
+  .action-btn { padding:0.35rem 0.75rem;background:var(--charcoal);color:var(--cream);border:none;border-radius:8px;font-size:0.75rem;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif; }
+  .action-btn:hover { background:var(--sage); }
+
+  /* Modal */
+  #modal-overlay { display:none;position:fixed;inset:0;background:rgba(44,44,44,0.65);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center; }
+  #modal-overlay.show { display:flex; }
+  .modal { background:white;border-radius:24px;padding:2rem;width:520px;max-width:94vw;max-height:90vh;overflow-y:auto;animation:modalIn 0.25s ease; }
+  @keyframes modalIn { from{opacity:0;transform:translateY(-12px)} to{opacity:1;transform:translateY(0)} }
+  .modal h2 { font-size:1.2rem;font-weight:800;margin-bottom:1.5rem; }
+  .modal-field { margin-bottom:1.25rem; }
+  .modal-field label { display:block;font-size:0.8rem;font-weight:600;color:rgba(44,44,44,0.5);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em; }
+  .modal-field select, .modal-field textarea {
+    width:100%;padding:0.75rem 1rem;border:1.5px solid rgba(0,0,0,0.1);border-radius:10px;
+    font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--charcoal);outline:none;transition:border-color 0.2s;
+  }
+  .modal-field select:focus, .modal-field textarea:focus { border-color:var(--sage); }
+  .modal-field textarea { resize:vertical;min-height:100px; }
+  .modal-desc { background:#F5F0E8;border-radius:10px;padding:0.875rem;font-size:0.875rem;color:rgba(44,44,44,0.7);line-height:1.6; }
+  .modal-btns { display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem; }
+  .btn-save { padding:0.7rem 1.5rem;background:var(--charcoal);color:var(--cream);border:none;border-radius:10px;font-weight:600;font-size:0.9rem;cursor:pointer;transition:all 0.2s; }
+  .btn-save:hover { background:var(--sage); }
+  .btn-cancel { padding:0.7rem 1.25rem;background:transparent;border:1.5px solid rgba(0,0,0,0.1);border-radius:10px;font-size:0.9rem;cursor:pointer;transition:all 0.2s; }
+  .btn-cancel:hover { border-color:var(--accent);color:var(--accent); }
+
+  .empty-state { text-align:center;padding:3rem;color:rgba(44,44,44,0.35); }
+  .pagination { display:flex;gap:0.5rem;padding:1rem 1.25rem;justify-content:center;border-top:1px solid rgba(0,0,0,0.05); }
+  .page-btn { padding:0.45rem 0.9rem;border:1.5px solid rgba(0,0,0,0.1);border-radius:8px;font-size:0.8rem;cursor:pointer;background:white;transition:all 0.2s; }
+  .page-btn:hover,.page-btn.active { background:var(--charcoal);color:var(--cream);border-color:var(--charcoal); }
+
+  @media(max-width:1024px) { .stats-grid{grid-template-columns:1fr 1fr} .charts-row{grid-template-columns:1fr} }
+  @media(max-width:768px) { .sidebar{display:none} .main{margin-left:0;padding:1.5rem 1rem} .stats-grid{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="s-logo">Campus<span>Resolve</span></div>
+    <div class="s-section-label">Navigation</div>
+    <nav class="s-nav">
+      <a href="#overview" class="active" onclick="showSection('overview',this)"><span class="icon">📊</span> Overview</a>
+      <a href="#grievances" onclick="showSection('grievances',this)"><span class="icon">📋</span> All Grievances</a>
+    </nav>
+    <div class="s-section-label">Quick Links</div>
+    <nav class="s-nav">
+      <a href="/submit" target="_blank"><span class="icon">➕</span> Submit Form</a>
+      <a href="/track" target="_blank"><span class="icon">🔍</span> Track Portal</a>
+    </nav>
+    <div class="s-footer" id="admin-name-display">Admin</div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <h1 id="section-title">Overview</h1>
+      <div class="topbar-right">
+        <div id="admin-welcome" style="font-size:0.85rem;color:rgba(44,44,44,0.45)"></div>
+        <button class="logout-btn" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Overview Section -->
+    <div id="section-overview">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Grievances</div><div class="stat-num" id="stat-total">—</div><div class="stat-sub">All time</div></div>
+        <div class="stat-card"><div class="stat-label">High Priority</div><div class="stat-num" id="stat-high" style="color:var(--accent)">—</div><div class="stat-sub">Need attention</div></div>
+        <div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-num" id="stat-resolved" style="color:var(--sage)">—</div><div class="stat-sub">Completed</div></div>
+        <div class="stat-card"><div class="stat-label">Resolution Rate</div><div class="stat-num" id="stat-rate">—</div><div class="stat-sub">Percentage resolved</div></div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>📂 By Category</h3>
+          <div class="chart-wrap"><canvas id="chart-category"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>🚦 By Status</h3>
+          <div class="chart-wrap"><canvas id="chart-status"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grievances Section -->
+    <div id="section-grievances" style="display:none">
+      <div class="filter-row">
+        <select class="filter-select" id="f-category" onchange="loadGrievances()">
+          <option value="">All Categories</option>
+          <option>Academic</option><option>Infrastructure</option><option>Faculty Conduct</option>
+          <option>Harassment</option><option>Administration</option><option>Hostel / Mess</option>
+          <option>Mental Health</option><option>Other</option>
+        </select>
+        <select class="filter-select" id="f-status" onchange="loadGrievances()">
+          <option value="">All Statuses</option>
+          <option>Submitted</option><option>Under Review</option><option>Assigned</option>
+          <option>In Progress</option><option>Resolved</option><option>Rejected</option><option>Escalated</option>
+        </select>
+        <select class="filter-select" id="f-priority" onchange="loadGrievances()">
+          <option value="">All Priorities</option>
+          <option value="HIGH">High Priority</option>
+          <option value="NORMAL">Normal</option>
+        </select>
+        <button class="refresh-btn" onclick="loadGrievances()">↻ Refresh</button>
+      </div>
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tracking ID</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="grievances-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Edit Modal -->
+<div id="modal-overlay">
+  <div class="modal">
+    <h2>Update Grievance</h2>
+    <div style="margin-bottom:1rem">
+      <span id="modal-tracking" style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;color:rgba(44,44,44,0.4)"></span>
+    </div>
+    <div class="modal-field">
+      <label>Description</label>
+      <div class="modal-desc" id="modal-desc"></div>
+    </div>
+    <div class="modal-field">
+      <label>Update Status</label>
+      <select id="modal-status">
+        <option>Submitted</option><option>Under Review</option><option>Assigned</option>
+        <option>In Progress</option><option>Resolved</option><option>Rejected</option><option>Escalated</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>Priority Override</label>
+      <select id="modal-priority">
+        <option value="NORMAL">Normal</option>
+        <option value="HIGH">High Priority</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>Admin Comment / Response</label>
+      <textarea id="modal-comment" placeholder="Add a public comment visible to the student..."></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveUpdate()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let allGrievances = [];
+  let currentId = null;
+  let currentPage = 1;
+  const PER_PAGE = 15;
+
+  // Auth guard
+  if (!sessionStorage.getItem('adminLoggedIn')) location.href = '/admin/login';
+  const adminUser = sessionStorage.getItem('adminUser') || 'Admin';
+  document.getElementById('admin-welcome').textContent = 'Welcome, ' + adminUser;
+  document.getElementById('admin-name-display').textContent = adminUser;
+
+  function logout() {
+    sessionStorage.removeItem('adminLoggedIn');
+    location.href = '/admin/login';
+  }
+
+  function showSection(name, el) {
+    document.querySelectorAll('.s-nav a').forEach(a => a.classList.remove('active'));
+    if (el) el.classList.add('active');
+    document.getElementById('section-overview').style.display = name === 'overview' ? '' : 'none';
+    document.getElementById('section-grievances').style.display = name === 'grievances' ? '' : 'none';
+    document.getElementById('section-title').textContent = name === 'overview' ? 'Overview' : 'All Grievances';
+    if (name === 'grievances') loadGrievances();
+  }
+
+  // ── Analytics ─────────────────────────────────────────────────────────────
+  let catChart = null, statusChart = null;
+  async function loadAnalytics() {
+    const res = await fetch('/api/admin/analytics');
+    const d = await res.json();
+    document.getElementById('stat-total').textContent = d.total;
+    document.getElementById('stat-high').textContent = d.high_priority;
+    document.getElementById('stat-resolved').textContent = d.resolved;
+    document.getElementById('stat-rate').textContent = d.resolution_rate + '%';
+
+    const palette = ['#7C9E8C','#C4785A','#7B6EA6','#A5C0B8','#E8A88A','#9EAFCA','#B8C9A3','#D4A89A'];
+
+    if (catChart) catChart.destroy();
+    catChart = new Chart(document.getElementById('chart-category'), {
+      type: 'doughnut',
+      data: {
+        labels: d.categories.map(c => c.name),
+        datasets: [{ data: d.categories.map(c => c.count), backgroundColor: palette, borderWidth: 2, borderColor: 'white' }]
+      },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{ font:{family:'DM Sans',size:11}, boxWidth:12 } } } }
+    });
+
+    if (statusChart) statusChart.destroy();
+    statusChart = new Chart(document.getElementById('chart-status'), {
+      type: 'bar',
+      data: {
+        labels: d.statuses.map(s => s.name),
+        datasets: [{ data: d.statuses.map(s => s.count), backgroundColor: '#7C9E8C', borderRadius: 8, borderSkipped: false }]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false} },
+        scales:{ y:{ beginAtZero:true, grid:{ color:'rgba(0,0,0,0.04)' }, ticks:{ font:{family:'DM Sans',size:11} } }, x:{ grid:{display:false}, ticks:{ font:{family:'DM Sans',size:11} } } }
+      }
+    });
+  }
+
+  // ── Grievances Table ──────────────────────────────────────────────────────
+  function formatDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  async function loadGrievances() {
+    const cat = document.getElementById('f-category').value;
+    const status = document.getElementById('f-status').value;
+    const priority = document.getElementById('f-priority').value;
+    let url = '/api/admin/grievances?';
+    if (cat)      url += 'category=' + encodeURIComponent(cat) + '&';
+    if (status)   url += 'status=' + encodeURIComponent(status) + '&';
+    if (priority) url += 'priority=' + encodeURIComponent(priority);
+
+    const res = await fetch(url);
+    allGrievances = await res.json();
+    currentPage = 1;
+    renderTable();
+  }
+
+  function renderTable() {
+    const start = (currentPage - 1) * PER_PAGE;
+    const page = allGrievances.slice(start, start + PER_PAGE);
+    const tbody = document.getElementById('grievances-tbody');
+
+    if (allGrievances.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No grievances found.</td></tr>`;
+      document.getElementById('pagination').innerHTML = '';
+      return;
+    }
+
+    tbody.innerHTML = page.map(g => `
+      <tr>
+        <td style="font-family:'Syne',sans-serif;font-size:0.8rem;font-weight:700;color:rgba(44,44,44,0.5)">${g.tracking_id}</td>
+        <td style="font-size:0.85rem">${g.category}</td>
+        <td class="desc-cell">${g.description}</td>
+        <td><span class="status-pill p-${g.priority}">${g.priority === 'HIGH' ? '🔴' : '🟢'} ${g.priority}</span></td>
+        <td><span class="status-pill s-${g.status.replace(/ /g,'-')}">${g.status}</span></td>
+        <td style="font-size:0.82rem;color:rgba(44,44,44,0.5)">${formatDate(g.submitted_at)}</td>
+        <td><button class="action-btn" onclick="openModal(${g.id},'${g.tracking_id}','${g.status}','${g.priority}',\`${g.description.replace(/`/g,"'")}\`,\`${(g.admin_comment||'').replace(/`/g,"'")}\`)">Update</button></td>
+      </tr>
+    `).join('');
+
+    // Pagination
+    const totalPages = Math.ceil(allGrievances.length / PER_PAGE);
+    let pag = '';
+    for (let i = 1; i <= totalPages; i++) {
+      pag += `<button class="page-btn ${i===currentPage?'active':''}" onclick="changePage(${i})">${i}</button>`;
+    }
+    document.getElementById('pagination').innerHTML = pag;
+  }
+
+  function changePage(p) { currentPage = p; renderTable(); }
+
+  // ── Modal ──────────────────────────────────────────────────────────────────
+  function openModal(id, trackingId, status, priority, description, comment) {
+    currentId = id;
+    document.getElementById('modal-tracking').textContent = trackingId;
+    document.getElementById('modal-desc').textContent = description;
+    document.getElementById('modal-status').value = status;
+    document.getElementById('modal-priority').value = priority;
+    document.getElementById('modal-comment').value = comment;
+    document.getElementById('modal-overlay').classList.add('show');
+  }
+  function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); currentId = null; }
+
+  document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  async function saveUpdate() {
+    if (!currentId) return;
+    const payload = {
+      status: document.getElementById('modal-status').value,
+      priority: document.getElementById('modal-priority').value,
+      admin_comment: document.getElementById('modal-comment').value
+    };
+    const res = await fetch('/api/admin/grievances/' + currentId, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      closeModal(); loadGrievances(); loadAnalytics();
+    } else {
+      alert('Failed to save. Please try again.');
+    }
+  }
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  loadAnalytics();
+</script>
+</body>
+</html>
