@@ -1,6 +1,8 @@
 # 🏫 CampusResolve
 ### Anonymous Smart Grievance Tracking System
 
+Demo Video Link: https://www.youtube.com/watch?v=RXZNe5EWikM
+
 > A transparency and trust-building digital grievance ecosystem for educational institutions.
 
 ---
